@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love.exe</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --maroon: #800000;
+            --soft-pink: #ffe6e6;
+            --mid-pink: #d98cb3;
+            --bg-color: #fff0f0;
+            --radius: 8px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--mid-pink) 1px, transparent 1px);
+            background-size: 20px 20px; /* Creates a subtle dotted pattern */
+            font-family: 'VT323', monospace;
+            color: var(--maroon);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* The Retro Window */
+        .retro-window {
+            background-color: var(--soft-pink);
+            border: 4px solid var(--maroon);
+            box-shadow: 8px 8px 0px rgba(128, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            z-index: 10;
+            border-radius: var(--radius);
+            opacity: 0;
+            animation: fadeIn 0.9s ease-out 0.1s forwards;
+        }
+
+        /* Window Title Bar */
+        .title-bar {
+            background-color: var(--maroon);
+            color: var(--soft-pink);
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5rem;
+            border-bottom: 4px solid var(--maroon);
+            border-radius: var(--radius);
+        }
+
+        .controls span {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        /* Window Content */
+        .window-content {
+            padding: 20px;
+            text-align: center;
+            background-color: #fffaf0; /* Slight cream color inside */
+            border-radius: var(--radius);
+            transition: opacity 0.6s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .pixel-icons {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            letter-spacing: 15px;
+        }
+
+        .pixel-cat {
+            width: 150px;
+            height: auto;
+            margin: 10px auto;
+            display: block;
+            image-rendering: pixelated; /* Keeps pixel art sharp */
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            height: 50px;
+            position: relative;
+        }
+
+        .btn {
+            font-family: 'VT323', monospace;
+            font-size: 1.5rem;
+            color: var(--maroon);
+            background-color: var(--soft-pink);
+            border: 3px solid var(--maroon);
+            padding: 8px 20px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px var(--maroon);
+            transition: all 0.1s;
+            border-radius: var(--radius);
+        }
+
+        .btn:active {
+            box-shadow: 0px 0px 0px var(--maroon);
+            transform: translate(3px, 3px);
+        }
+
+        .yes-btn {
+            background-color: var(--mid-pink);
+            color: white;
+            z-index: 2;
+        }
+
+        .no-btn {
+            position: absolute;
+            right: 10%;
+            transition: top 0.1s ease, left 0.1s ease;
+            z-index: 5;
+        }
+
+        p {
+            font-size: 1.4rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-out {
+            opacity: 0;
+        }
+
+        .fade-in {
+            opacity: 1;
+        }
+
+        .falling-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 20;
+        }
+
+        .fall-emoji {
+            position: absolute;
+            top: -10vh;
+            animation-name: fallDown;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes fallDown {
+            from { transform: translateY(0) rotate(0deg); opacity: 1; }
+            to { transform: translateY(120vh) rotate(360deg); opacity: 0.9; }
+        }
+    </style>
+</head>
+<body>
+    <audio id="love-audio" src="love.mp3" preload="auto" loop></audio>
+    <div class="falling-layer" id="falling-layer"></div>
+    <div class="retro-window">
+        <div class="title-bar">
+            <span>LOVE.EXE</span>
+            <div class="controls">
+                <span>_</span><span>□</span><span>X</span>
+            </div>
+        </div>
+        
+        <div class="window-content" id="main-content">
+            <h1>Happy Valentine's Day!</h1>
+            
+            <div class="pixel-icons">🍷 🚬</div>
+            
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3bmZ3JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/mlvseq9yvZhba/giphy.gif" alt="Pixel Cat" class="pixel-cat">
+            
+            <p>Will you be my Valentine?</p>
+
+            <div class="button-group">
+                <button class="btn yes-btn" onclick="sayYes()">Yes</button>
+                <button class="btn no-btn" id="noBtn">No Way</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+
+        // Make the "No" button run away
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', moveButton); // For mobile taps
+
+        function moveButton(e) {
+            e.preventDefault(); // Prevents clicking on mobile before it moves
+            
+            // Calculate random positions within the viewport, keeping it inside the screen
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${Math.max(10, x)}px`;
+            noBtn.style.top = `${Math.max(10, y)}px`;
+        }
+
+function sayYes() {
+    startMusic();
+    startCelebration();
+    const content = document.getElementById('main-content');
+    content.classList.add('fade-out');
+    window.setTimeout(() => {
+        content.innerHTML = `
+            <h1>Yay!You chose yes for me PiSi❤️</h1>
+            <img src="https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" alt="Happy Cat" class="pixel-cat">
+            <p>My PiSi</p>
+            <p>Weeks have passed since we met.</p>
+            <p>And I feel more closer to you now.</p>
+            <p>Maybe we will meet someday.</p>
+            <p>For now, let's cherish the moments we have together.</p>
+        `;
+        content.classList.remove('fade-out');
+        content.classList.add('fade-in');
+    }, 600);
+}
+
+function startMusic() {
+    const audio = document.getElementById('love-audio');
+    if (!audio) return;
+    audio.muted = false;
+    audio.volume = 0.3;
+    audio.currentTime = 0;
+    audio.load();
+    const play = () => audio.play().catch(() => {});
+    play();
+    setTimeout(play, 200);
+}
+
+function startCelebration() {
+    const layer = document.getElementById('falling-layer');
+    if (!layer || layer.dataset.active === '1') return;
+
+    layer.dataset.active = '1';
+    const emojis = ['&#x1F496;', '&#x1F49E;', '&#x1F4AB;'];
+    const durationMs = 15000;
+    const spawnEveryMs = 200;
+    const endAt = Date.now() + durationMs;
+
+    const timer = window.setInterval(() => {
+        if (Date.now() > endAt) {
+            window.clearInterval(timer);
+            layer.dataset.active = '0';
+            return;
+        }
+
+        const span = document.createElement('span');
+        span.className = 'fall-emoji';
+        span.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = `${Math.random() * 100}vw`;
+        span.style.fontSize = `${18 + Math.random() * 16}px`;
+        span.style.animationDuration = `${4 + Math.random() * 3}s`;
+        layer.appendChild(span);
+        span.addEventListener('animationend', () => span.remove());
+    }, spawnEveryMs);
+}
+</script>
+</body>
+</html>
+
+
